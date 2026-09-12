@@ -74,6 +74,7 @@ mkdir -p "$OUTPUT_DIR"
 "$CC" -O2 -DNDEBUG -DSQLITE_ENABLE_RTREE -DSQLITE_ENABLE_FTS5 -fPIC -c \
     "$SOURCE_DIR/sqlite3.c" \
     -o "$BUILD_DIR/sqlite3.o"
+rm -f "$OUTPUT_DIR/$LIB_NAME"
 "$AR" rcs "$OUTPUT_DIR/$LIB_NAME" "$BUILD_DIR/sqlite3.o"
 
 echo "SQLite static build completed successfully!"

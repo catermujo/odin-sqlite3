@@ -68,7 +68,7 @@ set "BUILD_DIR=%TEMP%\sqlite_shared_%VENDOR_WINDOWS_ARCH%_%RANDOM%"
 mkdir "%BUILD_DIR%" || exit /b 1
 if not exist "%OUTPUT_DIR%" mkdir "%OUTPUT_DIR%"
 
-cl /nologo /O2 /D"SQLITE_ENABLE_RTREE" /D"SQLITE_API=__declspec(dllexport)" /c "%SOURCE_DIR%\sqlite3.c" /Fo"%BUILD_DIR%\sqlite3.obj"
+cl /nologo /O2 /D"SQLITE_ENABLE_RTREE" /D"SQLITE_ENABLE_FTS5" /D"SQLITE_API=__declspec(dllexport)" /c "%SOURCE_DIR%\sqlite3.c" /Fo"%BUILD_DIR%\sqlite3.obj"
 if errorlevel 1 goto failed
 "%MSVC_LINK%" /DLL /NOLOGO /OUT:"%OUTPUT_DIR%\sqlite3.dll" /IMPLIB:"%OUTPUT_DIR%\sqlite3_shared.lib" "%BUILD_DIR%\sqlite3.obj"
 if errorlevel 1 goto failed

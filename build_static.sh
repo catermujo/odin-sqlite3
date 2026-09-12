@@ -71,7 +71,7 @@ require_command "$TCLSH"
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/sqlite-static.XXXXXX")"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 mkdir -p "$OUTPUT_DIR"
-"$CC" -O2 -DNDEBUG -DSQLITE_ENABLE_RTREE -fPIC -c \
+"$CC" -O2 -DNDEBUG -DSQLITE_ENABLE_RTREE -DSQLITE_ENABLE_FTS5 -fPIC -c \
     "$SOURCE_DIR/sqlite3.c" \
     -o "$BUILD_DIR/sqlite3.o"
 "$AR" rcs "$OUTPUT_DIR/$LIB_NAME" "$BUILD_DIR/sqlite3.o"

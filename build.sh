@@ -58,7 +58,7 @@ case "$(uname -s)" in
     Darwin)
         OUTPUT_DIR="$BASE/$(arch_dir darwin)"
         mkdir -p "$OUTPUT_DIR"
-        "$CC" -O2 -DNDEBUG -DSQLITE_ENABLE_RTREE -dynamiclib \
+        "$CC" -O2 -DNDEBUG -DSQLITE_ENABLE_RTREE -DSQLITE_ENABLE_FTS5 -dynamiclib \
             "$SOURCE_DIR/sqlite3.c" \
             -Wl,-install_name,@rpath/libsqlite3.dylib \
             -o "$OUTPUT_DIR/libsqlite3.dylib"
@@ -66,7 +66,7 @@ case "$(uname -s)" in
     Linux)
         OUTPUT_DIR="$BASE/$(arch_dir linux)"
         mkdir -p "$OUTPUT_DIR"
-        "$CC" -O2 -DNDEBUG -DSQLITE_ENABLE_RTREE -fPIC -shared \
+        "$CC" -O2 -DNDEBUG -DSQLITE_ENABLE_RTREE -DSQLITE_ENABLE_FTS5 -fPIC -shared \
             "$SOURCE_DIR/sqlite3.c" \
             -Wl,-soname,libsqlite3.so \
             -ldl -lpthread -lm \

@@ -27,14 +27,15 @@ checkout, generate the amalgamation there, and produce platform-specific
 artifacts. No SQLite C source is tracked in this repository.
 
 Native shared and static artifacts are built from SQLite tag `version-3.45.1`, commit
-`189e44dfecdc7868bb860dfb5d98eab371318c37`, with `SQLITE_ENABLE_RTREE`. The build scripts reject a source checkout
-whose commit differs from that pin. R*Tree support is therefore available for spatial indexes through SQLite's
-`rtree` virtual-table module in repository-built libraries; `SQLITE_LINK=system` depends on the host SQLite build.
+`189e44dfecdc7868bb860dfb5d98eab371318c37`, with `SQLITE_ENABLE_RTREE` and `SQLITE_ENABLE_FTS5`. The build scripts
+reject a source checkout whose commit differs from that pin. R*Tree and FTS5 support are therefore available for
+spatial and ranked full-text indexes through SQLite's `rtree` and `fts5` virtual-table modules in repository-built
+libraries; `SQLITE_LINK=system` depends on the host SQLite build.
 
 Run `build.sh` and `build_static.sh` on macOS or Linux, or `build.bat` and `build_static.bat` from an MSVC developer
 shell on Windows. Each script rebuilds only the current host architecture. Verify a rebuilt library with
-`sqlite_compileoption_used('ENABLE_RTREE')` and by creating and querying an `rtree` virtual table; a compile-option
-flag alone does not prove the module can execute.
+`sqlite_compileoption_used('ENABLE_RTREE')` and `sqlite_compileoption_used('ENABLE_FTS5')`, then create and query both
+virtual-table kinds; compile-option flags alone do not prove the modules can execute.
 
 On macOS arm64, verify both locally tracked artifacts after rebuilding:
 
@@ -44,26 +45,38 @@ cc -O2 -I sqlite test/rtree.c darwin_arm64/sqlite3.darwin.a -o /tmp/sqlite-rtree
 cc -O2 -I sqlite test/rtree.c darwin_arm64/libsqlite3.dylib \
   -Wl,-rpath,"$PWD/darwin_arm64" -o /tmp/sqlite-rtree-shared
 /tmp/sqlite-rtree-shared
+cc -O2 -I sqlite test/fts5.c darwin_arm64/sqlite3.darwin.a -o /tmp/sqlite-fts5-static
+/tmp/sqlite-fts5-static
+cc -O2 -I sqlite test/fts5.c darwin_arm64/libsqlite3.dylib \
+  -Wl,-rpath,"$PWD/darwin_arm64" -o /tmp/sqlite-fts5-shared
+/tmp/sqlite-fts5-shared
 ```
 
-Both probes print `version=3045001 ENABLE_RTREE=1 query_count=1`. The tracked macOS arm64 rebuild from the pinned
-source has these
+The R*Tree probes print `version=3045001 ENABLE_RTREE=1 query_count=1`; the FTS5 probes print
+`version=3045001 ENABLE_FTS5=1 query_count=1`. The tracked macOS arm64 rebuild from the pinned source has these
 SHA-256 digests:
 
 ```text
-d8a2cc9993b1d7f35ad81431a6d04432ee4811b8733ea382996f047dbde0e310  darwin_arm64/libsqlite3.dylib
-de041b29f698173896ce36fe3c9642f97ead98e7042c5095168cd72d4226fe53  darwin_arm64/sqlite3.darwin.a
+8df9f1b58c71776ccae29352d30db60215477245496bd6ae117c77a5846691d9  darwin_arm64/libsqlite3.dylib
+b7eca05517b3fce762d02524ffceb23db71fc60b5e8f81a89a0b5cfea56d6a5f  darwin_arm64/sqlite3.darwin.a
 ```
 
-The tracked Linux x64 static archive was rebuilt natively from the same pinned source and verified with both the
-R*Tree probe and an Odin `open_with_flags`/`close` round trip:
+The tracked Linux x64 libraries were cross-built from the same pinned source. The FTS5 probe was cross-built and
+executed in the repository's amd64 production-candidate container:
 
 ```text
-3685e15e0caa4e3c56f122fbc0915951f763c8b0c49295af9f0cabdb25842bc8  linux_x64/sqlite3.linux.a
+a00b4c88601226c8fc98e165c3cc04fca105ffe9bbe80c3af84d2a98e66caeb0  linux_x64/libsqlite3.so
+e45904eb097c2b36902248a2880ba3179e8e1132dc108a14cfad6d7b896016e7  linux_x64/sqlite3.linux.a
 ```
 
-Other Linux and Windows artifacts require their respective hosts and are not claimed as rebuilt or verified by this
-regeneration.
+The Windows x64 libraries were cross-built from the pinned source and inspected as x86-64 PE/COFF artifacts. They
+were not executed on a Windows runtime during this regeneration:
+
+```text
+b22f01cf5b1a448866d743d2a4463b52ef7bdee6d47b27d6e593133539a1be40  windows_x64/sqlite3.dll
+a8bd590e48d66e4e5d2906d77221694dfc3cef0fcdb0fecd082ffeda00cbc67e  windows_x64/sqlite3.lib
+b537dc0d7eecb17ecc7f7f0098e9f5e31810de92cd0104c7ccc1e9b88b0203ab  windows_x64/sqlite3_shared.lib
+```
 
 ## WebAssembly runtime
 

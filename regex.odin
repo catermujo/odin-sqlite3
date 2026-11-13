@@ -16,7 +16,7 @@ Regex_Error :: union #shared_nil {
 
 @(private)
 match_and_return_capture :: proc(pattern: string, str: string) -> (string, Regex_Error) {
-    // DUMBAI: The caller owns context.temp_allocator; clearing it here corrupts request state held in the same arena.
+    // The caller owns context.temp_allocator; clearing it here corrupts request state held in the same arena.
     regexp, err := regex.create(pattern)
     if err != nil {
         return "", err

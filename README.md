@@ -32,8 +32,8 @@ reject a source checkout whose commit differs from that pin. R*Tree and FTS5 sup
 spatial and ranked full-text indexes through SQLite's `rtree` and `fts5` virtual-table modules in repository-built
 libraries; `SQLITE_LINK=system` depends on the host SQLite build.
 
-Run `build.sh` and `build_static.sh` on macOS or Linux, or `build.bat` and `build_static.bat` from an MSVC developer
-shell on Windows. Each script rebuilds only the current host architecture. Verify a rebuilt library with
+Run `python3 build.py` on macOS, Linux, or from an MSVC developer shell on Windows (use `--mode shared`,
+`--mode static`, or `--verify-only` as needed). The script rebuilds only the current host architecture. Verify a rebuilt library with
 `sqlite_compileoption_used('ENABLE_RTREE')` and `sqlite_compileoption_used('ENABLE_FTS5')`, then create and query both
 virtual-table kinds; compile-option flags alone do not prove the modules can execute.
 
